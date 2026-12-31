@@ -46,7 +46,7 @@ class EnvironmentController extends PublicController
      */
     public function environmentWizard()
     {
-        $envConfig = $this->EnvironmentManager->getEnvContent();
+        $envConfig = $this->EnvironmentManager->getSanitizedEnvContent();
 
         return $this->response
             ->setMetaTitle(trans('install::messages.environment.wizard.templateTitle'))
@@ -63,7 +63,11 @@ class EnvironmentController extends PublicController
      */
     public function environmentClassic()
     {
-        $envConfig = $this->EnvironmentManager->getEnvContent();
+        if (!filter_var(config('installer.classic_enabled', false), FILTER_VALIDATE_BOOLEAN)) {
+            abort(404);
+        }
+
+        $envConfig = $this->EnvironmentManager->getSanitizedEnvContent();
 
         return $this->response
             ->setMetaTitle(trans('install::messages.environment.classic.templateTitle'))
@@ -83,6 +87,19 @@ class EnvironmentController extends PublicController
      */
     public function saveClassic(Request $input, Redirector $redirect)
     {
+        if (!filter_var(config('installer.classic_enabled', false), FILTER_VALIDATE_BOOLEAN)) {
+            abort(404);
+        }
+
+        $validator = Validator::make($input->all(), [
+            'envConfig' => 'required|string|max:65536',
+        ]);
+
+        if ($validator->fails()) {
+            return $redirect->route('LaravelInstaller::environmentClassic')
+                ->withErrors($validator->errors());
+        }
+
         $message = $this->EnvironmentManager->saveFileClassic($input);
 
         event(new EnvironmentSaved($input));
@@ -110,9 +127,10 @@ class EnvironmentController extends PublicController
 
         if ($validator->fails()) {
             $errors = $validator->errors();
+            $envConfig = $this->EnvironmentManager->getSanitizedEnvContent();
 
             return $this->response
-                ->setMetaTitle(trans('install::messages.environment.classic.templateTitle'))
+                ->setMetaTitle(trans('install::messages.environment.wizard.templateTitle'))
                 ->layout('blank')
                 ->view('install::environment-wizard')
                 ->data(compact('errors', 'envConfig'))

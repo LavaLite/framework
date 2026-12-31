@@ -6,7 +6,7 @@ use Closure;
 
 class canUpdate
 {
-    use \RachidLaasri\LaravelInstaller\Helpers\MigrationsHelper;
+    use \Litepie\Install\Helpers\MigrationsHelper;
 
     /**
      * Handle an incoming request.
@@ -16,20 +16,28 @@ class canUpdate
      *
      * @return mixed
      */
-    public function handle($request, Closure $next)
+    public function handle($request, Closure $next, ?string $stage = null)
     {
-        $updateEnabled = filter_var(config('installer.updaterEnabled'), FILTER_VALIDATE_BOOLEAN);
+        $updateEnabled = filter_var(config('installer.updaterEnabled', false), FILTER_VALIDATE_BOOLEAN);
         switch ($updateEnabled) {
             case true:
                 $canInstall = new canInstall();
 
                 // if the application has not been installed,
-                // redirect to the installer
+                // redirect to the installer (when enabled) or abort
                 if (!$canInstall->alreadyInstalled()) {
+                    if (!$canInstall->isEnabled()) {
+                        abort(404);
+                    }
+
                     return redirect()->route('LaravelInstaller::welcome');
                 }
 
-                if ($this->alreadyUpdated()) {
+                if (!$canInstall->isAuthorized($request)) {
+                    abort(403, 'Unauthorized updater access.');
+                }
+
+                if ($stage !== 'final' && $this->alreadyUpdated()) {
                     abort(404);
                 }
                 break;

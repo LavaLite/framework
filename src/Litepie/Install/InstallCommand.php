@@ -3,6 +3,7 @@
 namespace Litepie\Install;
 
 use Illuminate\Console\Command;
+use Litepie\Install\Helpers\InstalledFileManager;
 use Litepie\Install\Installers\Installer;
 use Litepie\Install\Installers\Traits\BlockMessage;
 use Litepie\Install\Installers\Traits\SectionMessage;
@@ -66,6 +67,7 @@ class InstallCommand extends Command
         ])->install($this);
 
         if ($success) {
+            (new InstalledFileManager())->create();
             $this->line('Lavalite is ready.');
             $this->info('You can now login with your username and password at ['.url('/admin').']');
         }
