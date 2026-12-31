@@ -3,20 +3,21 @@
 namespace Litepie\Install\Http\Controllers;
 
 use Litepie\Http\Controllers\PublicController;
+use Litepie\Install\Helpers\EnvironmentManager;
+use Litepie\Install\Helpers\FinalInstallManager;
+use Litepie\Install\Helpers\InstalledFileManager;
 use Litepie\Install\Helpers\UserUpdater;
 use RachidLaasri\LaravelInstaller\Events\LaravelInstallerFinished;
-use RachidLaasri\LaravelInstaller\Helpers\EnvironmentManager;
-use RachidLaasri\LaravelInstaller\Helpers\FinalInstallManager;
-use RachidLaasri\LaravelInstaller\Helpers\InstalledFileManager;
 
 class FinalController extends PublicController
 {
     /**
      * Update installed file and display finished view.
      *
-     * @param \RachidLaasri\LaravelInstaller\Helpers\InstalledFileManager $fileManager
-     * @param \RachidLaasri\LaravelInstaller\Helpers\FinalInstallManager  $finalInstall
-     * @param \RachidLaasri\LaravelInstaller\Helpers\EnvironmentManager   $environment
+     * @param InstalledFileManager $fileManager
+     * @param FinalInstallManager  $finalInstall
+     * @param EnvironmentManager   $environment
+     * @param UserUpdater          $userUpdater
      *
      * @return \Illuminate\Contracts\View\Factory|\Illuminate\View\View
      */
@@ -28,7 +29,7 @@ class FinalController extends PublicController
     ) {
         $finalMessages = $finalInstall->runFinal();
         $finalStatusMessage = $fileManager->update();
-        $finalEnvFile = $environment->getEnvContent();
+        $finalEnvFile = $environment->getSanitizedEnvContent();
         $finalUserMsg = $userUpdater->UpdateUsers();
 
         event(new LaravelInstallerFinished());

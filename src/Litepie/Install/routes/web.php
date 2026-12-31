@@ -70,10 +70,11 @@ Route::group(['prefix' => 'update', 'as' => 'LaravelUpdater::', 'middleware' => 
         ]);
     });
 
-    // This needs to be out of the middleware because right after the migration has been
-    // run, the middleware sends a 404.
+    // Final page runs right after migrations complete, so it skips only the
+    // alreadyUpdated() check while still requiring updaterEnabled and token authorization.
     Route::get('final', [
-        'as'   => 'final',
-        'uses' => 'UpdateController@finish',
+        'as'         => 'final',
+        'uses'       => 'UpdateController@finish',
+        'middleware' => [\Litepie\Install\Middleware\canUpdate::class.':final'],
     ]);
 });

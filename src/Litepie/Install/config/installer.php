@@ -6,6 +6,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Web Installer Gate & Authorization
+    |--------------------------------------------------------------------------
+    |
+    | The web installer is disabled by default so deployed applications cannot
+    | have their environment disclosed or overwritten by unauthenticated users.
+    | To run the web installer intentionally, set INSTALLER_ENABLED=true and a
+    | strong random INSTALLER_TOKEN in the server environment, and disable both
+    | immediately after installation completes.
+    |
+     */
+    'enabled'                => env('INSTALLER_ENABLED', false),
+    'access_token'           => env('INSTALLER_TOKEN', null),
+    'classic_enabled'        => env('INSTALLER_CLASSIC_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Server Requirements
     |--------------------------------------------------------------------------
     |
@@ -91,6 +107,23 @@ return [
             'PUSHER_APP_SECRET' => 'pusher_app_secret',
         ],
 
+        'protected_keys' => [
+            'APP_KEY',
+            'INSTALLER_ENABLED',
+            'INSTALLER_TOKEN',
+            'INSTALLER_CLASSIC_ENABLED',
+            'UPDATER_ENABLED',
+        ],
+
+        'allowed_session_drivers' => [
+            'file',
+            'database',
+            'redis',
+            'memcached',
+            'dynamodb',
+            'array',
+        ],
+
         'form'       => [
             'rules' => [
                 'app_name'            => 'required|string|max:50',
@@ -110,7 +143,10 @@ return [
                 'database_password'   => 'required|string|max:50',
                 'broadcast_driver'    => 'required|string|max:50',
                 'cache_driver'        => 'required|string|max:50',
-                'session_driver'      => 'required|string|max:50',
+                'session_driver'      => [
+                    'required',
+                    Rule::in(['file', 'database', 'redis', 'memcached', 'dynamodb', 'array']),
+                ],
                 'queue_driver'        => 'required|string|max:50',
                 'redis_hostname'      => 'required|string|max:50',
                 'redis_password'      => 'required|string|max:50',
@@ -172,6 +208,6 @@ return [
     | Boolean value
     |
      */
-    'updaterEnabled'         => 'true',
+    'updaterEnabled'         => env('UPDATER_ENABLED', false),
 
 ];

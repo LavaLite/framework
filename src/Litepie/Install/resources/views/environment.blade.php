@@ -18,9 +18,11 @@
         <a href="{{ route('LaravelInstaller::environmentWizard') }}" class="button button-wizard">
             <i class="fa fa-sliders fa-fw" aria-hidden="true"></i> {{ trans('installer_messages.environment.menu.wizard-button') }}
         </a>
-        <a href="{{ route('LaravelInstaller::environmentClassic') }}" class="button button-classic">
-            <i class="fa fa-code fa-fw" aria-hidden="true"></i> {{ trans('installer_messages.environment.menu.classic-button') }}
-        </a>
+        @if(filter_var(config('installer.classic_enabled', false), FILTER_VALIDATE_BOOLEAN))
+            <a href="{{ route('LaravelInstaller::environmentClassic') }}" class="button button-classic">
+                <i class="fa fa-code fa-fw" aria-hidden="true"></i> {{ trans('installer_messages.environment.menu.classic-button') }}
+            </a>
+        @endif
     </div>
 
 @endsection
